@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmoLearn - Virtual Classroom Emotion Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 300px;
+      padding: 10px;
+      margin: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #1a73e8;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    #start-btn {
+      background-color: #1a73e8;
+      color: white;
+    }
+    #start-btn:hover {
+      background-color: #0d65d9;
+    }
+    #stop-btn {
+      background-color: #ea4335;
+      color: white;
+    }
+    #stop-btn:hover {
+      background-color: #d33426;
+    }
+    #dashboard-btn {
+      background-color: #34a853;
+      color: white;
+    }
+    #dashboard-btn:hover {
+      background-color: #2d9249;
+    }
+    .status {
+      padding: 8px;
+      border-radius: 4px;
+      background-color: #e8eaed;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .status-active {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+    .status-inactive {
+      background-color: #fce8e6;
+      color: #c5221f;
+    }
+    .sessions {
+      margin-top: 15px;
+    }
+    .session-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .session-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 5px;
+      background-color: white;
+    }
+    .session-item {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .session-item:last-child {
+      border-bottom: none;
+    }
+    .session-date {
+      font-weight: 500;
+    }
+    .download-btn {
+      background-color: #fbbc04;
+      color: white;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+    }
+    .download-btn:hover {
+      background-color: #f9ab00;
+    }
+    .note {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>EmoLearn</h1>
+    <div class="subtitle">Virtual Classroom Emotion Tracker</div>
+  </div>
+  
+  <div class="status" id="status">
+    Checking status...
+  </div>
+  
+  <div class="controls">
+    <button id="start-btn">Start Tracking</button>
+    <button id="stop-btn">Stop Tracking</button>
+    <button id="dashboard-btn">Open Dashboard</button>
+  </div>
+  
+  <div class="sessions">
+    <div class="session-title">Recent Sessions</div>
+    <div class="session-list" id="session-list">
+      <div class="session-item">No sessions yet</div>
+    </div>
+  </div>
+  
+  <div class="note">
+    Note: The extension only works during active Google Meet sessions.
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmoLearn - Virtual Classroom Emotion Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 300px;
+      padding: 10px;
+      margin: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #1a73e8;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    #start-btn {
+      background-color: #1a73e8;
+      color: white;
+    }
+    #start-btn:hover {
+      background-color: #0d65d9;
+    }
+    #stop-btn {
+      background-color: #ea4335;
+      color: white;
+    }
+    #stop-btn:hover {
+      background-color: #d33426;
+    }
+    #dashboard-btn {
+      background-color: #34a853;
+      color: white;
+    }
+    #dashboard-btn:hover {
+      background-color: #2d9249;
+    }
+    .status {
+      padding: 8px;
+      border-radius: 4px;
+      background-color: #e8eaed;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .status-active {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+    .status-inactive {
+      background-color: #fce8e6;
+      color: #c5221f;
+    }
+    .sessions {
+      margin-top: 15px;
+    }
+    .session-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .session-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 5px;
+      background-color: white;
+    }
+    .session-item {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .session-item:last-child {
+      border-bottom: none;
+    }
+    .session-date {
+      font-weight: 500;
+    }
+    .download-btn {
+      background-color: #fbbc04;
+      color: white;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+    }
+    .download-btn:hover {
+      background-color: #f9ab00;
+    }
+    .note {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>EmoLearn</h1>
+    <div class="subtitle">Virtual Classroom Emotion Tracker</div>
+  </div>
+  
+  <div class="status" id="status">
+    Checking status...
+  </div>
+  
+  <div class="controls">
+    <button id="start-btn">Start Tracking</button>
+    <button id="stop-btn">Stop Tracking</button>
+    <button id="dashboard-btn">Open Dashboard</button>
+  </div>
+  
+  <div class="sessions">
+    <div class="session-title">Recent Sessions</div>
+    <div class="session-list" id="session-list">
+      <div class="session-item">No sessions yet</div>
+    </div>
+  </div>
+  
+  <div class="note">
+    Note: The extension only works during active Google Meet sessions.
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmoLearn - Virtual Classroom Emotion Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 300px;
+      padding: 10px;
+      margin: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #1a73e8;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    #start-btn {
+      background-color: #1a73e8;
+      color: white;
+    }
+    #start-btn:hover {
+      background-color: #0d65d9;
+    }
+    #stop-btn {
+      background-color: #ea4335;
+      color: white;
+    }
+    #stop-btn:hover {
+      background-color: #d33426;
+    }
+    #dashboard-btn {
+      background-color: #34a853;
+      color: white;
+    }
+    #dashboard-btn:hover {
+      background-color: #2d9249;
+    }
+    .status {
+      padding: 8px;
+      border-radius: 4px;
+      background-color: #e8eaed;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .status-active {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+    .status-inactive {
+      background-color: #fce8e6;
+      color: #c5221f;
+    }
+    .sessions {
+      margin-top: 15px;
+    }
+    .session-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .session-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 5px;
+      background-color: white;
+    }
+    .session-item {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .session-item:last-child {
+      border-bottom: none;
+    }
+    .session-date {
+      font-weight: 500;
+    }
+    .download-btn {
+      background-color: #fbbc04;
+      color: white;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+    }
+    .download-btn:hover {
+      background-color: #f9ab00;
+    }
+    .note {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>EmoLearn</h1>
+    <div class="subtitle">Virtual Classroom Emotion Tracker</div>
+  </div>
+  
+  <div class="status" id="status">
+    Checking status...
+  </div>
+  
+  <div class="controls">
+    <button id="start-btn">Start Tracking</button>
+    <button id="stop-btn">Stop Tracking</button>
+    <button id="dashboard-btn">Open Dashboard</button>
+  </div>
+  
+  <div class="sessions">
+    <div class="session-title">Recent Sessions</div>
+    <div class="session-list" id="session-list">
+      <div class="session-item">No sessions yet</div>
+    </div>
+  </div>
+  
+  <div class="note">
+    Note: The extension only works during active Google Meet sessions.
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
